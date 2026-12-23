@@ -1,5 +1,9 @@
 {
-  "include": ["**/*.ts", "**/*.tsx"],
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    ".cloudflare/types"
+  ],
   "compilerOptions": {
     "strict": true,
     "esModuleInterop": true,
@@ -7,7 +11,7 @@
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "lib": ["DOM", "DOM.Iterable", "ES2022"],
-    "types": ["@cloudflare/workers-types"],
+    "types": [],
     "isolatedModules": true,
     "resolveJsonModule": true,
     "skipLibCheck": true,

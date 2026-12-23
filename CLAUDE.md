@@ -18,9 +18,9 @@ AI-powered podcast tracking and analysis system for manosphere-related content. 
 ## Commands
 
 ```bash
-pnpm dev              # Local dev server (uses Wrangler miniflare for D1/R2/AI bindings)
-pnpm build            # Vite build + tsc --noEmit type checking
-pnpm deploy           # Build then wrangler deploy
+pnpm dev              # Local dev server (cf dev: Vite + miniflare; D1/R2 use remote resources)
+pnpm build            # cf build + tsc --noEmit type checking
+pnpm deploy           # Build then cf deploy --prebuilt
 
 # Database
 pnpm db:generate          # Generate Drizzle migration from schema changes
@@ -28,7 +28,7 @@ pnpm db:migrate:local     # Apply migrations to local D1
 pnpm db:migrate:remote    # Apply migrations to production D1
 
 # Types
-pnpm cf-typegen       # Regenerate Cloudflare binding types (worker-configuration.d.ts)
+pnpm cf-typegen       # Regenerate Cloudflare binding types (.cloudflare/types/index.d.ts)
 ```
 
 No test suite or linter is configured.
@@ -62,7 +62,7 @@ File-based routes in `src/routes/`:
 
 ### Cloudflare Bindings
 
-Defined in `wrangler.jsonc` and typed in `src/env.d.ts`:
+Defined in `cloudflare.config.ts` and typed by the generated `.cloudflare/types/index.d.ts` (plus `src/env.d.ts`):
 - `DB` – D1 database
 - `AUDIO_BUCKET` – R2 bucket for audio files
 - `AI` – Cloudflare AI binding
