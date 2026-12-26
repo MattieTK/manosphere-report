@@ -292,7 +292,7 @@ function AdminPage() {
           <p className="text-sm mt-1">
             Feed polling and episode processing are paused. Set
             <code className="font-mono mx-1">IS_STASIS=false</code>
-            in <code className="font-mono">wrangler.jsonc</code> to resume.
+            in <code className="font-mono">cloudflare.config.ts</code> to resume.
           </p>
         </div>
       )}

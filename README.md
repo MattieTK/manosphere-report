@@ -33,27 +33,26 @@ pnpm install
 
 ### 2. Create Cloudflare resources
 
-You need a D1 database and an R2 bucket. Create them via the Wrangler CLI (installed as a dev dependency):
+You need a D1 database and an R2 bucket. Create them with the Cloudflare CLI (`cf`, installed as a dev dependency):
 
 ```bash
 # Create the D1 database
-pnpm wrangler d1 create manosphere-report-db
+pnpm exec cf d1 create --name manosphere-report-db
 
 # Create the R2 bucket
-pnpm wrangler r2 bucket create manosphere-audio
+pnpm exec cf r2 buckets create --name manosphere-audio
 ```
 
-Update `wrangler.jsonc` with the database ID returned by the `d1 create` command:
+Update `cloudflare.config.ts` with the database ID returned by the `d1 create` command (and set `accountId` to your own account ID, or remove it):
 
-```jsonc
-"d1_databases": [
-  {
-    "binding": "DB",
-    "database_name": "manosphere-report-db",
-    "database_id": "<your-database-id>"
-  }
-]
+```ts
+DB: bindings.d1({
+  name: "manosphere-report-db",
+  id: "<your-database-id>",
+}),
 ```
+
+`cf d1 migrations apply` takes a database ID rather than a name, so also replace the ID in the `db:migrate:local` and `db:migrate:remote` scripts in `package.json`.
 
 ### 3. Run database migrations
 
@@ -71,7 +70,7 @@ pnpm db:migrate:remote
 pnpm dev
 ```
 
-This starts a local Vite dev server backed by Wrangler's miniflare runtime, which emulates D1, R2, AI, and Workflows locally.
+This runs `cf dev`, which starts the Vite dev server with the Cloudflare Vite plugin and miniflare. Workflows run locally; AI always runs remotely, and the `DB` and `AUDIO_BUCKET` bindings are set to `dev: { remote: true }` in `cloudflare.config.ts`, so they use the deployed resources. To use local simulations instead, remove those `dev` options, or pass `remoteBindings: false` to `cloudflare()` in `vite.config.ts`, then run `pnpm db:migrate:local`.
 
 ### 5. Deploy
 
@@ -79,17 +78,17 @@ This starts a local Vite dev server backed by Wrangler's miniflare runtime, whic
 pnpm deploy
 ```
 
-This runs `vite build`, `tsc --noEmit` for type checking, then `wrangler deploy` to push to Cloudflare.
+This runs `cf build`, `tsc --noEmit` for type checking, then `cf deploy --prebuilt` to push the build output to Cloudflare.
 
 ## Configuration
 
-All configuration lives in `wrangler.jsonc`:
+All configuration lives in `cloudflare.config.ts`:
 
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `IS_DEMO` | `"false"` | Set to `"true"` to run in read-only demo mode. Blocks all mutations (adding podcasts, triggering polls, etc.) and shows a toast notification instead. |
 
-The cron schedule is set to `0 */6 * * *` (every 6 hours). Change the `triggers.crons` array in `wrangler.jsonc` to adjust polling frequency.
+The cron schedule is set to `0 */6 * * *` (every 6 hours). Change the `triggers.scheduled()` entry in `cloudflare.config.ts` to adjust polling frequency.
 
 ## Architecture
 
